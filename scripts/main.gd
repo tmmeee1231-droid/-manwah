@@ -5,6 +5,8 @@ var player: CharacterBody3D
 var enemy: CharacterBody3D
 var camera_rig: Node3D
 var status_label: Label
+var player_hp: ProgressBar
+var enemy_hp: ProgressBar
 
 func _ready() -> void:
 	_build_arena()
@@ -13,15 +15,19 @@ func _ready() -> void:
 	player.is_player = true
 	player.fighter_name = "MANW WARRIOR"
 	add_child(player)
+	_set_fighter_color(player, Color(0.08, 0.35, 1.0))
 	enemy = fighter_scene.instantiate()
 	enemy.position = Vector3(3, 0, -3)
 	enemy.is_player = false
 	enemy.fighter_name = "RIVAL"
 	add_child(enemy)
+	_set_fighter_color(enemy, Color(1.0, 0.12, 0.16))
 	player.target = enemy
 	enemy.target = player
 	camera_rig = $CameraRig
 	status_label = $HUD/Status
+	player_hp = $HUD/PlayerHP
+	enemy_hp = $HUD/EnemyHP
 	_build_mobile_controls()
 
 func _process(delta: float) -> void:
@@ -30,7 +36,23 @@ func _process(delta: float) -> void:
 		camera_rig.global_position = camera_rig.global_position.lerp(target_pos, delta * 3.0)
 		camera_rig.look_at(player.global_position + Vector3(0, 1.2, 0), Vector3.UP)
 	if is_instance_valid(enemy) and is_instance_valid(player):
-		status_label.text = "SOLO BATTLE  •  YOUR HP: %d   |   RIVAL HP: %d" % [int(player.health), int(enemy.health)]
+		status_label.text = "SOLO BATTLE  •  MANW WARRIOR  VS  RIVAL"
+		player_hp.value = player.health
+		enemy_hp.value = enemy.health
+
+func _set_fighter_color(fighter: Node3D, tint: Color) -> void:
+	var body_mesh := fighter.get_node_or_null("BodyMesh") as MeshInstance3D
+	if body_mesh:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = tint
+		material.metallic = 0.18
+		material.roughness = 0.32
+		material.emission_enabled = true
+		material.emission = tint * 0.18
+		body_mesh.material_override = material
+	var aura := fighter.get_node_or_null("Aura") as OmniLight3D
+	if aura:
+		aura.light_color = tint
 
 func _build_arena() -> void:
 	var floor_mesh := MeshInstance3D.new()
