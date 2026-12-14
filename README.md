@@ -1,20 +1,18 @@
-# MANW: DRAGON WARRIORS — Prototype 0.3
+# MANW: DRAGON WARRIORS — Prototype 0.4
 
-A Godot 4 Android-oriented 3D anime-fighting prototype.
+A Godot 4 Android-oriented 3D anime-fighting prototype using original procedural placeholder visuals.
 
 ## Current prototype features
 - 3D arena with atmospheric lighting and arena pillars
-- Player movement, vertical flight, and boost
-- Melee attack and energy projectile
+- Procedurally assembled humanoid fighter visuals: torso, head, spiked hair, arms, gloves, legs and boots
+- Three selectable original fighter styles: MANW WARRIOR, VOLT STRIKER, and SHADOW FIGHTER, with different body colors
+- Player movement, vertical flight, boost and basic floating idle motion
+- Melee attacks with knockback
+- Energy projectile with glow and transformation damage bonus
+- Transformation toggle with increased speed, stronger aura and enhanced attacks
 - Basic rival AI that approaches, attacks, and fires energy blasts
-- Follow camera
-- Mobile touch movement and combat buttons
-- Three selectable original fighter styles: MANW WARRIOR, VOLT STRIKER, and SHADOW FIGHTER
-- On-screen mobile fighter-selection buttons and keyboard shortcuts 1–3
-- Transformation toggle from the mobile HUD or T key, with a speed boost and aura/color change
-- Player/rival color distinction and live health bars
-- Character collision shape and hitbox resources
-- Landscape Android viewport and canvas scaling configuration
+- Follow camera, mobile touch controls, fighter-selection buttons and live health bars
+- Character collision shape and landscape Android viewport configuration
 
 ## Controls (keyboard testing)
 - WASD: move
@@ -34,16 +32,16 @@ A Godot 4 Android-oriented 3D anime-fighting prototype.
 Install Godot Android export templates and configure Android SDK/JDK in Editor Settings. Add an Android export preset and export an APK. This repository currently contains source code, not a verified prebuilt APK.
 
 ## Not implemented yet
-- Full character roster with unique rigged 3D models and animations
-- Cinematic special moves and polished visual effects
+- Unique rigged character models, skeletal animations and cinematic moves
+- Finished animation sets for running, punching, flying and taking damage
 - Team matchmaking, private rooms, and online multiplayer
-- Production-quality sound, effects, and menus
+- Production-quality sound, effects, menus and optimization on real devices
 
 ## Next milestones
-1. Add original/licensed character models, animations and a dedicated selection screen.
-2. Improve touch joystick and action-button layout for Android.
-3. Add more transformations, arenas, animation and VFX.
-4. Add online private rooms, parties, matchmaking and an authoritative multiplayer server.
+1. Replace procedural placeholder fighters with original/licensed rigged 3D characters.
+2. Add proper skeletal combat and flight animations, special attacks and more arenas.
+3. Add online private rooms, parties, matchmaking and an authoritative multiplayer server.
+4. Test on Android devices and prepare a verified APK export.
 
 ## IP note
-This starter uses generic placeholder fighters and original style labels. It does not include Dragon Ball character models, names, music, logos, or other franchise assets. Use assets you own or are licensed to distribute.
+This prototype uses generic original placeholder fighter visuals and does not include Dragon Ball character models, names, music, logos, or other franchise assets. Use assets you own or are licensed to distribute.
