@@ -13,6 +13,7 @@ var style_names := ["MANW WARRIOR", "VOLT STRIKER", "SHADOW FIGHTER", "CRIMSON D
 var style_colors := [Color(0.08, 0.35, 1.0), Color(0.05, 0.95, 0.75), Color(0.72, 0.18, 1.0), Color(0.95, 0.08, 0.12), Color(0.45, 0.82, 1.0), Color(1.0, 0.68, 0.12), Color(0.22, 0.12, 0.38), Color(0.08, 0.78, 0.32)]
 
 func _ready() -> void:
+	_apply_mobile_performance_profile()
 	status_label = $HUD/Status
 	_build_arena()
 	player = fighter_scene.instantiate()
@@ -36,6 +37,21 @@ func _ready() -> void:
 	enemy_hp = $HUD/EnemyHP
 	status_label.text = "SOLO BATTLE  •  " + player.fighter_name + "  VS  RIVAL"
 	_build_mobile_controls()
+
+func _apply_mobile_performance_profile() -> void:
+	# Prioritize stable frame pacing on Android mid-range devices.
+	var viewport := get_viewport()
+	viewport.msaa_3d = Viewport.MSAA_DISABLED
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	var sun := get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun:
+		sun.shadow_enabled = false
+	for fighter_path in ["Player", "Enemy"]:
+		var fighter := get_node_or_null(fighter_path)
+		if fighter:
+			var aura := fighter.get_node_or_null("Aura") as OmniLight3D
+			if aura:
+				aura.shadow_enabled = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
