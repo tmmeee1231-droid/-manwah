@@ -116,7 +116,7 @@ func _add_limb(part_name: String, start: Vector3, finish: Vector3, radius: float
 	cylinder.height = start.distance_to(finish)
 	mesh_instance.mesh = cylinder
 	mesh_instance.position = (start + finish) * 0.5
-	mesh_instance.look_at(mesh_instance.position + (finish - start).normalized(), Vector3.FORWARD)
+	mesh_instance.quaternion = Quaternion(Vector3.UP, (finish - start).normalized())
 	mesh_instance.material_override = material
 	visual_rig.add_child(mesh_instance)
 
