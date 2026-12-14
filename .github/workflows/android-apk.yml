@@ -55,6 +55,14 @@ jobs:
       - name: Export Android APK
         run: godot --headless --verbose --path . --export-debug "Android" build/MANW-DRAGON-WARRIORS.apk
 
+      - name: Sign APK for Android installation
+        run: |
+          set -eux
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/lib/android-sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -n 1)"
+          "$APKSIGNER" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android build/MANW-DRAGON-WARRIORS.apk
+          "$APKSIGNER" verify build/MANW-DRAGON-WARRIORS.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
