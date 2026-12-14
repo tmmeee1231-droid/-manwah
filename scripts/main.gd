@@ -16,9 +16,10 @@ func _ready() -> void:
 	player = fighter_scene.instantiate()
 	player.position = Vector3(-3, 0, 0)
 	player.is_player = true
-	player.fighter_name = "MANW WARRIOR"
+	player.fighter_name = style_names[selected_style]
 	add_child(player)
-	_set_fighter_color(player, Color(0.08, 0.35, 1.0))
+	player.base_color = style_colors[selected_style]
+	_set_fighter_color(player, style_colors[selected_style])
 	enemy = fighter_scene.instantiate()
 	enemy.position = Vector3(3, 0, -3)
 	enemy.is_player = false
@@ -31,20 +32,16 @@ func _ready() -> void:
 	status_label = $HUD/Status
 	player_hp = $HUD/PlayerHP
 	enemy_hp = $HUD/EnemyHP
+	status_label.text = "SOLO BATTLE  •  " + player.fighter_name + "  VS  RIVAL"
 	_build_mobile_controls()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if event.keycode == KEY_T and is_instance_valid(player):
-		player.transform_fighter()
-		status_label.text = "TRANSFORMATION: " + ("ON" if player.transformed else "OFF")
+	if event.keycode == KEY_T:
+		_toggle_transformation()
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_3:
-		selected_style = event.keycode - KEY_1
-		player.fighter_name = style_names[selected_style]
-		_set_fighter_color(player, style_colors[selected_style])
-		player.base_color = style_colors[selected_style]
-		status_label.text = "FIGHTER SELECTED: " + style_names[selected_style]
+		_select_fighter(event.keycode - KEY_1)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
@@ -52,9 +49,27 @@ func _process(delta: float) -> void:
 		camera_rig.global_position = camera_rig.global_position.lerp(target_pos, delta * 3.0)
 		camera_rig.look_at(player.global_position + Vector3(0, 1.2, 0), Vector3.UP)
 	if is_instance_valid(enemy) and is_instance_valid(player):
-		status_label.text = "SOLO BATTLE  •  MANW WARRIOR  VS  RIVAL"
 		player_hp.value = player.health
 		enemy_hp.value = enemy.health
+
+func _select_fighter(index: int) -> void:
+	if not is_instance_valid(player) or index < 0 or index >= style_names.size():
+		return
+	selected_style = index
+	player.fighter_name = style_names[index]
+	player.base_color = style_colors[index]
+	_set_fighter_color(player, style_colors[index])
+	if player.transformed:
+		player.transformed = false
+		player.move_speed = 8.0
+		player.boost_speed = 15.0
+	status_label.text = "FIGHTER SELECTED: " + style_names[index]
+
+func _toggle_transformation() -> void:
+	if not is_instance_valid(player):
+		return
+	player.transform_fighter()
+	status_label.text = player.fighter_name + ("  •  TRANSFORMED!" if player.transformed else "  •  NORMAL FORM")
 
 func _set_fighter_color(fighter: Node3D, tint: Color) -> void:
 	var body_mesh := fighter.get_node_or_null("BodyMesh") as MeshInstance3D
@@ -116,22 +131,25 @@ func _build_mobile_controls() -> void:
 		{"text":"BOOST", "action":"boost", "x":1040, "y":590},
 		{"text":"HIT", "action":"attack", "x":1110, "y":500},
 		{"text":"KI", "action":"blast", "x":1190, "y":420},
-		{"text":"TRANSFORM", "action":"transform", "x":1050, "y":410}
+		{"text":"TRANSFORM", "action":"transform", "x":1040, "y":330},
+		{"text":"FIGHTER 1", "action":"fighter_0", "x":24, "y":28},
+		{"text":"FIGHTER 2", "action":"fighter_1", "x":150, "y":28},
+		{"text":"FIGHTER 3", "action":"fighter_2", "x":276, "y":28}
 	]
 	for item in controls:
 		var button := Button.new()
 		button.text = item.text
 		button.position = Vector2(item.x, item.y)
-		button.size = Vector2(82, 64)
+		button.size = Vector2(112 if item.action.begins_with("fighter_") else 82, 54 if item.action.begins_with("fighter_") else 64)
 		button.focus_mode = Control.FOCUS_NONE
-		button.modulate = Color(1, 1, 1, 0.82)
-		button.add_theme_font_size_override("font_size", 18)
+		button.modulate = Color(1, 1, 1, 0.88)
+		button.add_theme_font_size_override("font_size", 16)
 		var action_name: String = item.action
 		if action_name == "transform":
-			button.pressed.connect(func():
-				if is_instance_valid(player):
-					player.transform_fighter()
-			)
+			button.pressed.connect(_toggle_transformation)
+		elif action_name.begins_with("fighter_"):
+			var fighter_index := int(action_name.get_slice("_", 1))
+			button.pressed.connect(func(): _select_fighter(fighter_index))
 		else:
 			button.button_down.connect(func(): Input.action_press(action_name))
 			button.button_up.connect(func(): Input.action_release(action_name))
