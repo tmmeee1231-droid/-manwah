@@ -1,0 +1,66 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/Fighter.tscn" id="2"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.025, 0.035, 0.09, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.45, 0.52, 0.8, 1)
+ambient_light_energy = 0.8
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+fighter_scene = ExtResource("2")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, -0.55, 0)
+light_energy = 1.5
+shadow_enabled = true
+
+[node name="Arena" type="Node3D" parent="."]
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(0, 4, 11)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 72.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="ColorRect" parent="HUD"]
+offset_right = 1280.0
+offset_bottom = 74.0
+color = Color(0.015, 0.02, 0.045, 0.82)
+
+[node name="Title" type="Label" parent="HUD/TopBar"]
+offset_left = 28.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(1, 0.22, 0.16, 1)
+theme_override_font_sizes/font_size = 28
+text = "MANW  /  DRAGON WARRIORS"
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 88.0
+offset_right = 700.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "TRAINING ARENA  •  SOLO PROTOTYPE"
+
+[node name="Help" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 620.0
+offset_right = 1220.0
+offset_bottom = 700.0
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "WASD: Move   SPACE/C: Fly up/down   SHIFT: Boost   J: Melee   K: Energy blast"
