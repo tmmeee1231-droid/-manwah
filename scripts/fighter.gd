@@ -15,6 +15,11 @@ var base_color := Color(0.08, 0.35, 1.0)
 var visual_rig: Node3D
 var body_material: StandardMaterial3D
 var anim_time := 0.0
+var left_arm_visual: Node3D
+var right_arm_visual: Node3D
+var left_leg_visual: Node3D
+var right_leg_visual: Node3D
+var eye_material: StandardMaterial3D
 
 func _ready() -> void:
 	_build_humanoid()
@@ -38,27 +43,55 @@ func _build_humanoid() -> void:
 	dark.albedo_color = Color(0.045, 0.055, 0.09)
 	var accent := StandardMaterial3D.new()
 	accent.albedo_color = Color(1.0, 0.68, 0.12)
+	accent.metallic = 0.55
+	accent.roughness = 0.22
+	var trim := StandardMaterial3D.new()
+	trim.albedo_color = Color(0.92, 0.95, 1.0)
+	trim.metallic = 0.35
+	trim.roughness = 0.25
+	eye_material = StandardMaterial3D.new()
+	eye_material.albedo_color = Color(0.08, 0.9, 1.0)
+	eye_material.emission_enabled = true
+	eye_material.emission = Color(0.05, 0.65, 1.0)
+	eye_material.emission_energy_multiplier = 2.5
 	_add_sphere("Torso", Vector3(0, 1.12, 0), Vector3(0.48, 0.62, 0.30), body_material)
 	_add_sphere("ChestArmor", Vector3(0, 1.43, -0.015), Vector3(0.49, 0.30, 0.31), body_material)
 	_add_sphere("Head", Vector3(0, 1.95, 0), Vector3(0.28, 0.32, 0.27), skin)
+	_add_sphere("LeftEye", Vector3(-0.115, 1.99, -0.238), Vector3(0.065, 0.035, 0.025), eye_material)
+	_add_sphere("RightEye", Vector3(0.115, 1.99, -0.238), Vector3(0.065, 0.035, 0.025), eye_material)
+	_add_sphere("LeftBrow", Vector3(-0.115, 2.055, -0.235), Vector3(0.085, 0.025, 0.035), dark)
+	_add_sphere("RightBrow", Vector3(0.115, 2.055, -0.235), Vector3(0.085, 0.025, 0.035), dark)
+	_add_sphere("JawGuard", Vector3(0, 1.79, -0.08), Vector3(0.19, 0.09, 0.18), skin)
 	_add_sphere("Hair", Vector3(0, 2.22, 0.02), Vector3(0.34, 0.23, 0.30), dark)
-	for i in range(5):
+	for i in range(7):
 		var spike := MeshInstance3D.new()
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.015
 		cone.bottom_radius = 0.13
 		cone.height = 0.38
 		spike.mesh = cone
-		spike.position = Vector3((i - 2) * 0.12, 2.42 + (0.08 if i % 2 == 0 else 0.0), -0.01)
+		spike.position = Vector3((i - 3) * 0.105, 2.42 + (0.10 if i % 2 == 0 else 0.0), -0.01)
 		spike.rotation_degrees.z = float(i - 2) * -13.0
 		spike.material_override = dark
 		visual_rig.add_child(spike)
 	_add_limb("LeftArm", Vector3(-0.57, 1.30, 0), Vector3(-0.72, 0.92, -0.02), 0.14, body_material)
 	_add_limb("RightArm", Vector3(0.57, 1.30, 0), Vector3(0.72, 0.92, -0.02), 0.14, body_material)
+	left_arm_visual = visual_rig.get_node_or_null("LeftArm")
+	right_arm_visual = visual_rig.get_node_or_null("RightArm")
+	_add_sphere("LeftShoulderArmor", Vector3(-0.57, 1.43, 0), Vector3(0.25, 0.20, 0.27), accent)
+	_add_sphere("RightShoulderArmor", Vector3(0.57, 1.43, 0), Vector3(0.25, 0.20, 0.27), accent)
+	_add_sphere("ChestEmblem", Vector3(0, 1.42, -0.30), Vector3(0.12, 0.13, 0.035), trim)
+	_add_sphere("WaistBelt", Vector3(0, 0.88, 0), Vector3(0.43, 0.12, 0.31), accent)
+	_add_sphere("BeltCore", Vector3(0, 0.89, -0.30), Vector3(0.10, 0.08, 0.035), trim)
+	_add_sphere("NeckGuard", Vector3(0, 1.69, 0), Vector3(0.19, 0.12, 0.20), dark)
 	_add_sphere("LeftGlove", Vector3(-0.72, 0.88, -0.02), Vector3(0.16, 0.15, 0.16), accent)
 	_add_sphere("RightGlove", Vector3(0.72, 0.88, -0.02), Vector3(0.16, 0.15, 0.16), accent)
 	_add_limb("LeftLeg", Vector3(-0.22, 0.72, 0), Vector3(-0.24, 0.25, 0), 0.17, dark)
 	_add_limb("RightLeg", Vector3(0.22, 0.72, 0), Vector3(0.24, 0.25, 0), 0.17, dark)
+	left_leg_visual = visual_rig.get_node_or_null("LeftLeg")
+	right_leg_visual = visual_rig.get_node_or_null("RightLeg")
+	_add_sphere("LeftKneeGuard", Vector3(-0.24, 0.42, -0.13), Vector3(0.16, 0.13, 0.09), accent)
+	_add_sphere("RightKneeGuard", Vector3(0.24, 0.42, -0.13), Vector3(0.16, 0.13, 0.09), accent)
 	_add_sphere("LeftBoot", Vector3(-0.24, 0.12, -0.08), Vector3(0.19, 0.13, 0.29), accent)
 	_add_sphere("RightBoot", Vector3(0.24, 0.12, -0.08), Vector3(0.19, 0.13, 0.29), accent)
 
@@ -112,7 +145,17 @@ func transform_fighter() -> void:
 func _physics_process(delta: float) -> void:
 	anim_time += delta
 	if is_instance_valid(visual_rig):
-		visual_rig.position.y = sin(anim_time * 5.0) * (0.035 if velocity.length() < 1.0 else 0.07)
+		var moving := Vector2(velocity.x, velocity.z).length() > 0.8
+		visual_rig.position.y = sin(anim_time * (10.0 if moving else 3.5)) * (0.065 if moving else 0.025)
+		var swing := sin(anim_time * 11.0) * (0.38 if moving else 0.035)
+		if is_instance_valid(left_arm_visual):
+			left_arm_visual.rotation.x = swing
+		if is_instance_valid(right_arm_visual):
+			right_arm_visual.rotation.x = -swing
+		if is_instance_valid(left_leg_visual):
+			left_leg_visual.rotation.x = -swing * 0.65
+		if is_instance_valid(right_leg_visual):
+			right_leg_visual.rotation.x = swing * 0.65
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	blast_cooldown = maxf(0.0, blast_cooldown - delta)
 	energy = minf(100.0, energy + delta * 8.0)
