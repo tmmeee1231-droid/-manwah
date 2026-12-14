@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/fighter.gd" id="1"]
 
@@ -11,8 +11,21 @@ albedo_color = Color(0.12, 0.32, 0.95, 1)
 metallic = 0.15
 roughness = 0.38
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.42
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape_hit"]
+radius = 1.45
+
 [node name="Fighter" type="CharacterBody3D"]
 script = ExtResource("1")
+floor_stop_on_slope = false
+motion_mode = 1
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape_body")
 
 [node name="BodyMesh" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.95, 0)
@@ -27,5 +40,7 @@ omni_range = 4.5
 
 [node name="HitArea" type="Area3D" parent="."]
 position = Vector3(0, 1, -1.1)
+monitoring = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HitArea"]
+[node name="HitCollision" type="CollisionShape3D" parent="HitArea"]
+shape = SubResource("SphereShape_hit")
