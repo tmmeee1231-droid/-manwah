@@ -8,6 +8,7 @@ var status_label: Label
 var player_hp: ProgressBar
 var enemy_hp: ProgressBar
 var selected_style := 0
+var selected_stage := 0
 var style_names := ["MANW WARRIOR", "VOLT STRIKER", "SHADOW FIGHTER", "CRIMSON DRAGON", "FROST BLADE", "SOLAR GUARDIAN", "VOID REAPER", "EMERALD PHANTOM"]
 var style_colors := [Color(0.08, 0.35, 1.0), Color(0.05, 0.95, 0.75), Color(0.72, 0.18, 1.0), Color(0.95, 0.08, 0.12), Color(0.45, 0.82, 1.0), Color(1.0, 0.68, 0.12), Color(0.22, 0.12, 0.38), Color(0.08, 0.78, 0.32)]
 
@@ -88,79 +89,178 @@ func _set_fighter_color(fighter: Node3D, tint: Color) -> void:
 		aura.light_color = tint
 
 func _build_arena() -> void:
-	var floor_mesh := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(70, 70)
-	floor_mesh.mesh = plane
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.075, 0.085, 0.13)
-	mat.roughness = 0.82
-	floor_mesh.material_override = mat
-	add_child(floor_mesh)
-	var body := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(70, 0.5, 70)
-	shape.shape = box
-	shape.position.y = -0.3
-	body.add_child(shape)
-	add_child(body)
-	for i in range(24):
-		var pillar := MeshInstance3D.new()
-		var cylinder := CylinderMesh.new()
-		cylinder.top_radius = 0.35
-		cylinder.bottom_radius = 0.65
-		cylinder.height = randf_range(3.0, 9.0)
-		pillar.mesh = cylinder
-		pillar.position = Vector3(randf_range(-27, 27), cylinder.height / 2.0 - 0.1, randf_range(-27, 27))
-		var pmat := StandardMaterial3D.new()
-		pmat.albedo_color = Color(0.11, 0.13, 0.2)
-		pmat.emission_enabled = true
-		pmat.emission = Color(0.06, 0.12, 0.35)
-		pmat.emission_energy_multiplier = 0.35
-		pillar.material_override = pmat
-		add_child(pillar)
+	_build_namek_stage()
 
+func _clear_stage() -> void:
+	var arena := get_node_or_null("Arena")
+	if arena:
+		for child in arena.get_children():
+			child.queue_free()
+
+func _stage_material(color: Color, emission: Color = Color.BLACK) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.82
+	if emission != Color.BLACK:
+		mat.emission_enabled = true
+		mat.emission = emission
+		mat.emission_energy_multiplier = 0.6
+	return mat
+
+func _add_stage_box(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = size
+	mesh.mesh = shape
+	mesh.position = pos
+	mesh.material_override = material
+	parent.add_child(mesh)
+
+func _add_stage_sphere(parent: Node3D, pos: Vector3, scale_value: Vector3, material: Material) -> void:
+	var mesh := MeshInstance3D.new()
+	var shape := SphereMesh.new()
+	mesh.mesh = shape
+	mesh.position = pos
+	mesh.scale = scale_value
+	mesh.material_override = material
+	parent.add_child(mesh)
+
+func _build_namek_stage() -> void:
+	_clear_stage()
+	var arena: Node3D = $Arena
+	var water := MeshInstance3D.new()
+	var water_mesh := PlaneMesh.new()
+	water_mesh.size = Vector2(180, 180)
+	water.mesh = water_mesh
+	water.position.y = -0.18
+	water.material_override = _stage_material(Color(0.025, 0.36, 0.42), Color(0.01, 0.12, 0.16))
+	arena.add_child(water)
+	var island_mat := _stage_material(Color(0.55, 0.68, 0.32))
+	var rock_mat := _stage_material(Color(0.34, 0.48, 0.22))
+	var ground := MeshInstance3D.new()
+	var ground_mesh := CylinderMesh.new()
+	ground_mesh.top_radius = 17.0
+	ground_mesh.bottom_radius = 19.0
+	ground_mesh.height = 1.2
+	ground.mesh = ground_mesh
+	ground.position.y = -0.65
+	ground.material_override = island_mat
+	arena.add_child(ground)
+	for i in range(13):
+		var angle := TAU * float(i) / 13.0
+		var rock := MeshInstance3D.new()
+		var rock_mesh := CylinderMesh.new()
+		rock_mesh.top_radius = randf_range(0.8, 2.0)
+		rock_mesh.bottom_radius = randf_range(1.2, 2.5)
+		rock_mesh.height = randf_range(1.8, 5.5)
+		rock.mesh = rock_mesh
+		rock.position = Vector3(cos(angle) * randf_range(18, 27), rock_mesh.height * 0.35 - 0.3, sin(angle) * randf_range(18, 27))
+		rock.material_override = rock_mat
+		arena.add_child(rock)
+	for i in range(7):
+		var tree_pos := Vector3(randf_range(-13, 13), 0, randf_range(-13, 13))
+		if Vector2(tree_pos.x, tree_pos.z).length() < 5.5:
+			continue
+		_add_stage_box(arena, tree_pos + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45), _stage_material(Color(0.3, 0.2, 0.1)))
+		_add_stage_sphere(arena, tree_pos + Vector3(0, 2.8, 0), Vector3(1.3, 1.7, 1.3), _stage_material(Color(0.18, 0.55, 0.22)))
+	_add_stage_sphere(arena, Vector3(-38, 24, -65), Vector3(10, 10, 10), _stage_material(Color(0.55, 0.76, 0.32)))
+	var floor_body := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	var floor_collision := CylinderShape3D.new()
+	floor_collision.radius = 17.0
+	floor_collision.height = 1.2
+	floor_shape.shape = floor_collision
+	floor_shape.position.y = -0.65
+	floor_body.add_child(floor_shape)
+	arena.add_child(floor_body)
+	_set_stage_lighting(Color(0.42, 0.72, 0.76), Color(0.8, 0.92, 0.7))
+	status_label.text = "PLANET NAMEK  •  BATTLE ZONE"
+
+func _build_tournament_stage() -> void:
+	_clear_stage()
+	var arena: Node3D = $Arena
+	_add_stage_box(arena, Vector3(0, -0.45, 0), Vector3(24, 0.9, 24), _stage_material(Color(0.78, 0.72, 0.56)))
+	_add_stage_box(arena, Vector3(0, -0.98, 0), Vector3(28, 0.2, 28), _stage_material(Color(0.22, 0.2, 0.18)))
+	for x in [-10.0, 10.0]:
+		for z in [-10.0, 10.0]:
+			_add_stage_box(arena, Vector3(x, 1.2, z), Vector3(0.7, 3.2, 0.7), _stage_material(Color(0.85, 0.8, 0.65)))
+	_set_stage_lighting(Color(0.42, 0.62, 0.82), Color(0.95, 0.82, 0.62))
+	status_label.text = "WORLD MARTIAL ARTS TOURNAMENT"
+
+func _build_destroyed_city_stage() -> void:
+	_clear_stage()
+	var arena: Node3D = $Arena
+	_add_stage_box(arena, Vector3(0, -0.55, 0), Vector3(80, 1, 80), _stage_material(Color(0.22, 0.22, 0.25)))
+	for i in range(22):
+		var x := randf_range(-32, 32)
+		var z := randf_range(-32, 32)
+		var h := randf_range(3.0, 15.0)
+		_add_stage_box(arena, Vector3(x, h * 0.5, z), Vector3(randf_range(2.0, 5.0), h, randf_range(2.0, 5.0)), _stage_material(Color(0.28, 0.29, 0.33)))
+	_set_stage_lighting(Color(0.22, 0.25, 0.36), Color(0.5, 0.12, 0.1))
+	status_label.text = "DESTROYED CITY  •  SURVIVAL"
+
+func _set_stage_lighting(sky_color: Color, light_color: Color) -> void:
+	var env_node := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if env_node and env_node.environment:
+		env_node.environment.background_mode = Environment.BG_SKY
+		var sky := Sky.new()
+		var sky_mat := ProceduralSkyMaterial.new()
+		sky_mat.sky_top_color = sky_color.darkened(0.28)
+		sky_mat.sky_horizon_color = sky_color
+		sky_mat.ground_bottom_color = sky_color.darkened(0.55)
+		sky_mat.ground_horizon_color = sky_color.darkened(0.25)
+		sky.sky_material = sky_mat
+		env_node.environment.sky = sky
+	var sun := get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun:
+		sun.light_color = light_color
 func _build_mobile_controls() -> void:
 	var layer := $HUD
 	var controls := [
-		{"text":"◀", "action":"move_left", "x":24, "y":520},
-		{"text":"▶", "action":"move_right", "x":144, "y":520},
-		{"text":"▲", "action":"move_forward", "x":84, "y":460},
-		{"text":"▼", "action":"move_back", "x":84, "y":580},
-		{"text":"FLY +", "action":"fly_up", "x":250, "y":460},
-		{"text":"FLY -", "action":"fly_down", "x":250, "y":540},
-		{"text":"BOOST", "action":"boost", "x":1040, "y":590},
-		{"text":"HIT", "action":"attack", "x":1110, "y":500},
-		{"text":"KI", "action":"blast", "x":1190, "y":420},
-		{"text":"TRANSFORM", "action":"transform", "x":1040, "y":330},
+		{"text":"◀", "action":"move_left", "x":0.055, "y":0.82, "w":0.075, "h":0.105},
+		{"text":"▶", "action":"move_right", "x":0.205, "y":0.82, "w":0.075, "h":0.105},
+		{"text":"▲", "action":"move_forward", "x":0.13, "y":0.70, "w":0.075, "h":0.105},
+		{"text":"▼", "action":"move_back", "x":0.13, "y":0.90, "w":0.075, "h":0.09},
+		{"text":"FLY +", "action":"fly_up", "x":0.33, "y":0.73, "w":0.09, "h":0.09},
+		{"text":"FLY -", "action":"fly_down", "x":0.33, "y":0.85, "w":0.09, "h":0.09},
+		{"text":"BOOST", "action":"boost", "x":0.73, "y":0.88, "w":0.10, "h":0.09},
+		{"text":"HIT", "action":"attack", "x":0.84, "y":0.78, "w":0.11, "h":0.13},
+		{"text":"KI BLAST", "action":"blast", "x":0.86, "y":0.60, "w":0.12, "h":0.13},
+		{"text":"TRANSFORM", "action":"transform", "x":0.70, "y":0.59, "w":0.14, "h":0.09},
+		{"text":"NEXT MAP", "action":"next_stage", "x":0.43, "y":0.04, "w":0.14, "h":0.075}
 	]
 	for item in controls:
 		var button := Button.new()
 		button.text = item.text
-		button.position = Vector2(item.x, item.y)
-		button.size = Vector2(112 if item.action.begins_with("fighter_") else 82, 54 if item.action.begins_with("fighter_") else 64)
 		button.focus_mode = Control.FOCUS_NONE
-		button.modulate = Color(1, 1, 1, 0.88)
 		button.add_theme_font_size_override("font_size", 16)
-		var action_name: String = item.action
-		if action_name == "transform":
+		button.modulate = Color(1, 1, 1, 0.9)
+		button.set_meta("layout", item)
+		if item.action == "transform":
 			button.pressed.connect(_toggle_transformation)
-		elif action_name.begins_with("fighter_"):
-			var fighter_index := int(action_name.get_slice("_", 1))
-			button.pressed.connect(func(): _select_fighter(fighter_index))
+		elif item.action == "next_stage":
+			button.pressed.connect(_cycle_stage)
 		else:
+			var action_name: String = item.action
 			button.button_down.connect(func(): Input.action_press(action_name))
 			button.button_up.connect(func(): Input.action_release(action_name))
 		layer.add_child(button)
-	for i in range(style_names.size()):
-		var fighter_button := Button.new()
-		fighter_button.text = str(i + 1) + "  " + style_names[i]
-		fighter_button.position = Vector2(28 + (i % 2) * 122, 178 + int(i / 2) * 52)
-		fighter_button.size = Vector2(114, 44)
-		fighter_button.focus_mode = Control.FOCUS_NONE
-		fighter_button.add_theme_font_size_override("font_size", 11)
-		fighter_button.modulate = style_colors[i].lightened(0.35)
-		var fighter_index := i
-		fighter_button.pressed.connect(func(): _select_fighter(fighter_index))
-		layer.add_child(fighter_button)
+	_layout_mobile_controls()
+	get_viewport().size_changed.connect(_layout_mobile_controls)
+
+func _layout_mobile_controls() -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	for child in $HUD.get_children():
+		if child is Button and child.has_meta("layout"):
+			var item: Dictionary = child.get_meta("layout")
+			child.position = Vector2(viewport_size.x * item.x, viewport_size.y * item.y)
+			child.size = Vector2(viewport_size.x * item.w, viewport_size.y * item.h)
+
+func _cycle_stage() -> void:
+	selected_stage = (selected_stage + 1) % 3
+	if selected_stage == 0:
+		_build_namek_stage()
+	elif selected_stage == 1:
+		_build_tournament_stage()
+	else:
+		_build_destroyed_city_stage()
