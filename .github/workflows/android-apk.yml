@@ -34,6 +34,8 @@ jobs:
           unzip -oq /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -50,7 +52,7 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Export Android APK
-        run: godot --headless --path . --export-debug "Android" build/MANW-DRAGON-WARRIORS.apk
+        run: godot --headless --verbose --path . --export-debug "Android" build/MANW-DRAGON-WARRIORS.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
