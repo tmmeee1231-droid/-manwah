@@ -1,4 +1,4 @@
-# MANW: DRAGON WARRIORS — Prototype 0.5
+# MANW: DRAGON WARRIORS — Prototype 0.6
 
 A Godot 4 Android-oriented 3D anime-fighting prototype using original procedural stylized anime visuals.
 
@@ -7,13 +7,13 @@ A Godot 4 Android-oriented 3D anime-fighting prototype using original procedural
 - Enhanced stylized anime fighter visuals: spiked hair, glowing eyes, brows, chest emblem, shoulder armor, belt, knee guards, gloves and boots
 - Toon-inspired high-contrast materials, metallic armor accents and glowing energy details
 - Simple movement-driven arm and leg swing plus floating idle motion
-- Three selectable original fighter styles: MANW WARRIOR, VOLT STRIKER, and SHADOW FIGHTER, with different body colors
+- Eight selectable original fighter styles: MANW WARRIOR, VOLT STRIKER, SHADOW FIGHTER, CRIMSON DRAGON, FROST BLADE, SOLAR GUARDIAN, VOID REAPER, and EMERALD PHANTOM
 - Player movement, vertical flight, boost and basic floating idle motion
 - Melee attacks with knockback
 - Energy projectile with glow and transformation damage bonus
 - Transformation toggle with increased speed, stronger aura and enhanced attacks
 - Basic rival AI that approaches, attacks, and fires energy blasts
-- Follow camera, mobile touch controls, fighter-selection buttons and live health bars
+- Follow camera, mobile touch controls, an eight-fighter selection roster and live health bars
 - Character collision shape and landscape Android viewport configuration
 
 ## Controls (keyboard testing)
@@ -22,7 +22,7 @@ A Godot 4 Android-oriented 3D anime-fighting prototype using original procedural
 - Shift: boost
 - J: melee
 - K: energy blast
-- 1 / 2 / 3: select fighter style
+- 1-8: select fighter style
 - T: transform / return to normal
 
 ## Run
