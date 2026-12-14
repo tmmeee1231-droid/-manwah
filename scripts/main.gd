@@ -13,6 +13,7 @@ var style_names := ["MANW WARRIOR", "VOLT STRIKER", "SHADOW FIGHTER", "CRIMSON D
 var style_colors := [Color(0.08, 0.35, 1.0), Color(0.05, 0.95, 0.75), Color(0.72, 0.18, 1.0), Color(0.95, 0.08, 0.12), Color(0.45, 0.82, 1.0), Color(1.0, 0.68, 0.12), Color(0.22, 0.12, 0.38), Color(0.08, 0.78, 0.32)]
 
 func _ready() -> void:
+	status_label = $HUD/Status
 	_build_arena()
 	player = fighter_scene.instantiate()
 	player.position = Vector3(-3, 0, 0)
