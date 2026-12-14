@@ -1,10 +1,12 @@
-# MANW: DRAGON WARRIORS — Prototype 0.4
+# MANW: DRAGON WARRIORS — Prototype 0.5
 
-A Godot 4 Android-oriented 3D anime-fighting prototype using original procedural placeholder visuals.
+A Godot 4 Android-oriented 3D anime-fighting prototype using original procedural stylized anime visuals.
 
 ## Current prototype features
 - 3D arena with atmospheric lighting and arena pillars
-- Procedurally assembled humanoid fighter visuals: torso, head, spiked hair, arms, gloves, legs and boots
+- Enhanced stylized anime fighter visuals: spiked hair, glowing eyes, brows, chest emblem, shoulder armor, belt, knee guards, gloves and boots
+- Toon-inspired high-contrast materials, metallic armor accents and glowing energy details
+- Simple movement-driven arm and leg swing plus floating idle motion
 - Three selectable original fighter styles: MANW WARRIOR, VOLT STRIKER, and SHADOW FIGHTER, with different body colors
 - Player movement, vertical flight, boost and basic floating idle motion
 - Melee attacks with knockback
@@ -36,6 +38,9 @@ Install Godot Android export templates and configure Android SDK/JDK in Editor S
 - Finished animation sets for running, punching, flying and taking damage
 - Team matchmaking, private rooms, and online multiplayer
 - Production-quality sound, effects, menus and optimization on real devices
+
+## Visual upgrade notes
+The current anime look is built from procedural 3D meshes and materials. It is a stronger stylized prototype, not yet a hand-authored character model, skeletal rig, or finished anime production asset.
 
 ## Next milestones
 1. Replace procedural placeholder fighters with original/licensed rigged 3D characters.
