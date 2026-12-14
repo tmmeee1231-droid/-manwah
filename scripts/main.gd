@@ -8,8 +8,8 @@ var status_label: Label
 var player_hp: ProgressBar
 var enemy_hp: ProgressBar
 var selected_style := 0
-var style_names := ["MANW WARRIOR", "VOLT STRIKER", "SHADOW FIGHTER"]
-var style_colors := [Color(0.08, 0.35, 1.0), Color(0.05, 0.95, 0.75), Color(0.72, 0.18, 1.0)]
+var style_names := ["MANW WARRIOR", "VOLT STRIKER", "SHADOW FIGHTER", "CRIMSON DRAGON", "FROST BLADE", "SOLAR GUARDIAN", "VOID REAPER", "EMERALD PHANTOM"]
+var style_colors := [Color(0.08, 0.35, 1.0), Color(0.05, 0.95, 0.75), Color(0.72, 0.18, 1.0), Color(0.95, 0.08, 0.12), Color(0.45, 0.82, 1.0), Color(1.0, 0.68, 0.12), Color(0.22, 0.12, 0.38), Color(0.08, 0.78, 0.32)]
 
 func _ready() -> void:
 	_build_arena()
@@ -134,9 +134,6 @@ func _build_mobile_controls() -> void:
 		{"text":"HIT", "action":"attack", "x":1110, "y":500},
 		{"text":"KI", "action":"blast", "x":1190, "y":420},
 		{"text":"TRANSFORM", "action":"transform", "x":1040, "y":330},
-		{"text":"FIGHTER 1", "action":"fighter_0", "x":24, "y":28},
-		{"text":"FIGHTER 2", "action":"fighter_1", "x":150, "y":28},
-		{"text":"FIGHTER 3", "action":"fighter_2", "x":276, "y":28}
 	]
 	for item in controls:
 		var button := Button.new()
@@ -156,3 +153,14 @@ func _build_mobile_controls() -> void:
 			button.button_down.connect(func(): Input.action_press(action_name))
 			button.button_up.connect(func(): Input.action_release(action_name))
 		layer.add_child(button)
+	for i in range(style_names.size()):
+		var fighter_button := Button.new()
+		fighter_button.text = str(i + 1) + "  " + style_names[i]
+		fighter_button.position = Vector2(28 + (i % 2) * 122, 178 + int(i / 2) * 52)
+		fighter_button.size = Vector2(114, 44)
+		fighter_button.focus_mode = Control.FOCUS_NONE
+		fighter_button.add_theme_font_size_override("font_size", 11)
+		fighter_button.modulate = style_colors[i].lightened(0.35)
+		var fighter_index := i
+		fighter_button.pressed.connect(func(): _select_fighter(fighter_index))
+		layer.add_child(fighter_button)
