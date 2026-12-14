@@ -87,6 +87,15 @@ func _add_limb(part_name: String, start: Vector3, finish: Vector3, radius: float
 	mesh_instance.material_override = material
 	visual_rig.add_child(mesh_instance)
 
+func set_fighter_tint(tint: Color) -> void:
+	base_color = tint
+	if body_material:
+		body_material.albedo_color = tint
+		body_material.emission = tint * (0.12 if not transformed else 0.55)
+	var aura := get_node_or_null("Aura") as OmniLight3D
+	if aura and not transformed:
+		aura.light_color = tint
+
 func transform_fighter() -> void:
 	transformed = not transformed
 	move_speed = 10.0 if transformed else 8.0
