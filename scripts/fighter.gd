@@ -10,6 +10,23 @@ var energy := 100.0
 var attack_cooldown := 0.0
 var blast_cooldown := 0.0
 var ai_timer := 0.0
+var transformed := false
+var base_color := Color(0.08, 0.35, 1.0)
+
+func transform_fighter() -> void:
+	transformed = not transformed
+	move_speed = 10.0 if transformed else 8.0
+	boost_speed = 19.0 if transformed else 15.0
+	var body := get_node_or_null("BodyMesh") as MeshInstance3D
+	var aura := get_node_or_null("Aura") as OmniLight3D
+	var tint := Color(1.0, 0.55, 0.06) if transformed else base_color
+	if body and body.material_override is StandardMaterial3D:
+		var mat := body.material_override as StandardMaterial3D
+		mat.albedo_color = tint
+		mat.emission = tint * (0.55 if transformed else 0.18)
+	if aura:
+		aura.light_color = tint
+		aura.light_energy = 3.5 if transformed else 1.5
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
