@@ -7,6 +7,9 @@ var camera_rig: Node3D
 var status_label: Label
 var player_hp: ProgressBar
 var enemy_hp: ProgressBar
+var selected_style := 0
+var style_names := ["MANW WARRIOR", "VOLT STRIKER", "SHADOW FIGHTER"]
+var style_colors := [Color(0.08, 0.35, 1.0), Color(0.05, 0.95, 0.75), Color(0.72, 0.18, 1.0)]
 
 func _ready() -> void:
 	_build_arena()
@@ -29,6 +32,19 @@ func _ready() -> void:
 	player_hp = $HUD/PlayerHP
 	enemy_hp = $HUD/EnemyHP
 	_build_mobile_controls()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_T and is_instance_valid(player):
+		player.transform_fighter()
+		status_label.text = "TRANSFORMATION: " + ("ON" if player.transformed else "OFF")
+	elif event.keycode >= KEY_1 and event.keycode <= KEY_3:
+		selected_style = event.keycode - KEY_1
+		player.fighter_name = style_names[selected_style]
+		_set_fighter_color(player, style_colors[selected_style])
+		player.base_color = style_colors[selected_style]
+		status_label.text = "FIGHTER SELECTED: " + style_names[selected_style]
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
@@ -99,7 +115,8 @@ func _build_mobile_controls() -> void:
 		{"text":"FLY -", "action":"fly_down", "x":250, "y":540},
 		{"text":"BOOST", "action":"boost", "x":1040, "y":590},
 		{"text":"HIT", "action":"attack", "x":1110, "y":500},
-		{"text":"KI", "action":"blast", "x":1190, "y":420}
+		{"text":"KI", "action":"blast", "x":1190, "y":420},
+		{"text":"TRANSFORM", "action":"transform", "x":1050, "y":410}
 	]
 	for item in controls:
 		var button := Button.new()
@@ -110,6 +127,12 @@ func _build_mobile_controls() -> void:
 		button.modulate = Color(1, 1, 1, 0.82)
 		button.add_theme_font_size_override("font_size", 18)
 		var action_name: String = item.action
-		button.button_down.connect(func(): Input.action_press(action_name))
-		button.button_up.connect(func(): Input.action_release(action_name))
+		if action_name == "transform":
+			button.pressed.connect(func():
+				if is_instance_valid(player):
+					player.transform_fighter()
+			)
+		else:
+			button.button_down.connect(func(): Input.action_press(action_name))
+			button.button_up.connect(func(): Input.action_release(action_name))
 		layer.add_child(button)
