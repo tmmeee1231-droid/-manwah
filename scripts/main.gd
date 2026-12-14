@@ -72,6 +72,8 @@ func _toggle_transformation() -> void:
 	status_label.text = player.fighter_name + ("  •  TRANSFORMED!" if player.transformed else "  •  NORMAL FORM")
 
 func _set_fighter_color(fighter: Node3D, tint: Color) -> void:
+	if fighter.has_method("set_fighter_tint"):
+		fighter.set_fighter_tint(tint)
 	var body_mesh := fighter.get_node_or_null("BodyMesh") as MeshInstance3D
 	if body_mesh:
 		var material := StandardMaterial3D.new()
