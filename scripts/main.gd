@@ -103,6 +103,7 @@ func _set_fighter_color(fighter: Node3D, tint: Color) -> void:
 		body_mesh.material_override = material
 	var aura := fighter.get_node_or_null("Aura") as OmniLight3D
 	if aura:
+		aura.shadow_enabled = false
 		aura.light_color = tint
 
 func _build_arena() -> void:
